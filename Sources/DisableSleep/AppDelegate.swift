@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func startPolling() {
-        pollTimer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             self?.pollState()
         }
     }
@@ -67,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 ResetLogger.log("State changed to SleepDisabled=\(current ? 1 : 0) (user-initiated toggle)")
             } else {
                 ResetLogger.log("UNEXPECTED state change: was \(sleepDisabled ? 1 : 0), now \(current ? 1 : 0) (no recent user toggle)")
+                ResetLogger.log("Assertions at time of change:\n\(PMSetController.currentAssertions())")
             }
             sleepDisabled = current
             refreshUI()

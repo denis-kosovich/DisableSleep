@@ -51,4 +51,21 @@ struct PMSetController {
         }
         return false
     }
+
+    /// Dumps current power assertions for diagnostics (who's holding what).
+    static func currentAssertions() -> String {
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: pmsetPath)
+        task.arguments = ["-g", "assertions"]
+        let pipe = Pipe()
+        task.standardOutput = pipe
+        do {
+            try task.run()
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            task.waitUntilExit()
+            return String(data: data, encoding: .utf8) ?? ""
+        } catch {
+            return "<failed to read assertions>"
+        }
+    }
 }
