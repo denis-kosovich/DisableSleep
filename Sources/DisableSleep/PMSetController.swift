@@ -68,4 +68,35 @@ struct PMSetController {
             return "<failed to read assertions>"
         }
     }
+
+    private static var assertionsLogTask: Process?
+
+    /// Starts `pmset -g assertionslog` as a long-running process, appending its
+    /// continuous stream of assertion create/release events to assertions.log.
+    /// Unlike currentAssertions(), this captures what changed leading up to a
+    /// reset, not just what was held at the moment it was detected.
+    static func startAssertionsLogStream() {
+        guard assertionsLogTask == nil else { return }
+
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: pmsetPath)
+        task.arguments = ["-g", "assertionslog"]
+
+        let pipe = Pipe()
+        task.standardOutput = pipe
+        task.standardError = pipe
+
+        pipe.fileHandleForReading.readabilityHandler = { handle in
+            let data = handle.availableData
+            guard !data.isEmpty, let text = String(data: data, encoding: .utf8) else { return }
+            ResetLogger.logAssertionsStream(text)
+        }
+
+        do {
+            try task.run()
+            assertionsLogTask = task
+        } catch {
+            ResetLogger.log("Failed to start assertionslog stream: \(error)")
+        }
+    }
 }

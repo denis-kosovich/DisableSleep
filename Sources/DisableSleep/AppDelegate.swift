@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         registerSystemNotifications()
         startPolling()
+        PMSetController.startAssertionsLogStream()
     }
 
     private func registerSystemNotifications() {
