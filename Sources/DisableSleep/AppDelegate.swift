@@ -69,6 +69,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             } else {
                 ResetLogger.log("UNEXPECTED state change: was \(sleepDisabled ? 1 : 0), now \(current ? 1 : 0) (no recent user toggle)")
                 ResetLogger.log("Assertions at time of change:\n\(PMSetController.currentAssertions())")
+                showAlert(current
+                    ? "Sleep was unexpectedly disabled again (no recent user toggle)."
+                    : "Sleep protection was unexpectedly turned off. Use the menu bar icon to re-enable.")
             }
             sleepDisabled = current
             refreshUI()
